@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coperti – Mi Ricriju</title>
+<style>
+:root{color-scheme:light dark;--bg:#EDF0EA;--surface:#FFF;--ink:#1D2A23;--muted:#5E6E65;--line:#D3DAD2;--pine:#2F5D46;--pine-ink:#FFF;--danger:#A93C28}
+@media (prefers-color-scheme:dark){:root{--bg:#131915;--surface:#1D2822;--ink:#E7EDE8;--muted:#9AABA1;--line:#2C3A33;--pine:#6FB38F;--pine-ink:#0F1A14;--danger:#E58A76}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+h1{font:600 15px/1.2 system-ui;margin:0;color:var(--muted)}
+h2{font:600 16px/1.2 system-ui;margin:28px 0 10px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.big{font:700 72px/.95 Georgia,serif;letter-spacing:-2px;margin:6px 0 0}
+.sub{color:var(--muted);margin:4px 0 0}.date{color:var(--muted);text-align:right;font-size:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;border:1.5px solid var(--pine);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--pine);font:600 16px system-ui;padding:12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pine);color:var(--pine-ink)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.grid button{aspect-ratio:1/1;font:700 30px Georgia,serif;border:0;border-radius:14px;background:var(--pine);color:var(--pine-ink);cursor:pointer;touch-action:manipulation}
+.grid button:active{transform:scale(.95)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;gap:10px;margin-top:10px}
+input,select{font:600 17px system-ui;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-width:0}
+.row input{flex:1}
+.btn{font:600 16px system-ui;padding:12px 16px;border-radius:12px;border:1.5px solid var(--pine);background:transparent;color:var(--pine);cursor:pointer}
+.btn.solid{background:var(--pine);color:var(--pine-ink)}
+.toast{min-height:24px;margin-top:12px;color:var(--muted);font-size:15px}.toast.err,.net.err{color:var(--danger)}
+.net{font-size:14px;font-weight:600;color:var(--pine)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.h{display:grid;grid-template-columns:44px 1fr 34px;align-items:center;gap:8px;font-size:14px;margin:4px 0}
+.h .bar{height:14px;border-radius:7px;background:var(--pine);min-width:2px}.h span:last-child{text-align:right;font-weight:600}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+li:last-child{border-bottom:0}
+li .t{width:48px;color:var(--muted);font-variant-numeric:tabular-nums}
+li .n{flex:1;min-width:110px}li .n b{font-weight:600}li .n small{color:var(--muted);display:block}
+li button.x{border:0;background:transparent;color:var(--danger);font-size:20px;padding:4px 9px;cursor:pointer}
+li button.ed{border:0;background:transparent;color:var(--pine);font-size:18px;padding:4px 9px;cursor:pointer}
+li.done .n b{color:var(--muted)}
+.empty{color:var(--muted);margin:0}.ressum{margin:0 0 6px;color:var(--muted);font-size:14px}
+.ctl{display:flex;align-items:center;gap:6px;margin-left:auto}
+.ctl .st{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--pine);background:transparent;color:var(--pine);font:700 18px system-ui;padding:0;cursor:pointer}
+.ctl .v{min-width:22px;text-align:center;font-weight:700}
+.ctl .go{font:600 14px system-ui;padding:9px 11px;border-radius:10px;border:0;background:var(--pine);color:var(--pine-ink);cursor:pointer}
+.ctl .no{font:600 14px system-ui;padding:9px 11px;border-radius:10px;border:1.5px solid var(--danger);background:transparent;color:var(--danger);cursor:pointer}
+.okline{color:var(--pine);font-weight:600;font-size:14px;margin-left:auto}.okline.bad{color:var(--danger)}
+.ghost{border:0;background:transparent;color:var(--muted);text-decoration:underline;font:14px system-ui;cursor:pointer}
+button.day{display:flex;justify-content:space-between;gap:8px;width:100%;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:16px system-ui;text-align:left;cursor:pointer}
+button.day:last-child{border-bottom:0}button.day.sel{background:var(--bg);font-weight:700}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;padding:6px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:50}.modal[hidden]{display:none}
+.sheet{background:var(--surface);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet h3{margin:0 0 6px;font:600 18px system-ui}.sheet label{display:block;margin-top:10px;font-size:14px;color:var(--muted)}
+.sheet input,.sheet select{width:100%;margin-top:4px;background:var(--bg)}.sheet .row .btn{flex:1}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div><h1>Coperti di oggi</h1><p class="big" id="total">0</p><p class="sub" id="tables">0 tavoli</p></div><div class="date" id="date"></div></div>
+  <div class="seg" role="group" aria-label="Tipo di tavolo"><button id="tWalk" aria-pressed="true">Walk-in</button><button id="tBook" aria-pressed="false">Prenotato</button></div>
+  <div class="grid" id="grid"></div>
+  <div class="row"><input id="custom" type="number" inputmode="numeric" min="1" max="99" placeholder="Altro numero"><button class="btn solid" id="addCustom">Aggiungi</button></div>
+  <div class="row"><input id="nota" type="text" maxlength="80" placeholder="Nota per il prossimo tavolo (facoltativa)"></div>
+  <div class="row"><button class="btn" id="undo">Annulla l’ultimo</button></div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="net" id="net" hidden></div>
+
+  <h2>Prenotazioni di oggi</h2>
+  <div class="card" id="resCard"><p class="empty">Caricamento…</p></div>
+  <details id="tom"><summary id="tomSum">Domani</summary><div class="card" id="tomBody"></div></details>
+
+  <h2 id="hTitle">Coperti per ora</h2>
+  <div class="card" id="hours"></div>
+
+  <h2 id="lTitle">Tavoli di oggi</h2>
+  <div class="row" style="margin:0 0 10px"><button class="btn" id="addOld">+ Aggiungi tavolo</button><button class="btn" id="backToday" hidden>Torna a oggi</button></div>
+  <div class="card"><ul id="list"></ul></div>
+
+  <h2>Ultimi giorni <small style="font-weight:400;color:var(--muted)">(tocca un giorno per vederlo o correggerlo)</small></h2>
+  <div class="card" id="days"></div>
+
+  <details id="stats"><summary>Riepilogo degli ultimi 90 giorni</summary><div class="card" id="statBody"></div></details>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="edTitle">
+    <h3 id="edTitle">Tavolo</h3>
+    <label for="edDay">Giorno</label><input id="edDay" type="date" style="width:100%">
+    <label for="edOra">Ora di arrivo</label><input id="edOra" type="time">
+    <label for="edPers">Persone</label><input id="edPers" type="number" inputmode="numeric" min="1" max="99">
+    <label for="edTipo">Tipo</label><select id="edTipo"><option value="walkin">Walk-in</option><option value="prenotato">Prenotato</option></select>
+    <label for="edNota">Nota</label><input id="edNota" type="text" maxlength="80">
+    <div class="row" style="margin-top:16px"><button class="btn" id="edCancel">Annulla</button><button class="btn solid" id="edSave">Salva</button></div>
+  </div>
+</div>
+
+<script>
+var SUPABASE_URL='https://hlzaghdjqwxijogunans.supabase.co';
+var SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhsemFnaGRqcXd4aWpvZ3VuYW5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMzMzg1MjYsImV4cCI6MjA4ODkxNDUyNn0.jy3EFJw7G50Z7NFETU3Z-NojJlcJePXMuVpBZieuz8U';
+var TABLE='coperti';
+
+(function(){
+  var rows=[],pending=[],res=[],resError=false,offline=false,dbErr=false,steps={},tipo='walkin',viewDay='',editing=null,flushing=false;
+  var PK='coperti_pending_v1';
+  var configured=SUPABASE_URL.indexOf('INSERISCI')===-1&&SUPABASE_KEY.indexOf('INSERISCI')===-1;
+  var GG=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'],MM=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+  function $(i){return document.getElementById(i);}
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+  function pad(n){return n<10?'0'+n:''+n;}
+  function dayKey(t){var d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function hm(t){var d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes());}
+  function enc(x){return encodeURIComponent(x);}
+  function pl(n,a,b){return n+' '+(n===1?a:b);}
+  var tt;function say(m,err){var t=$('toast');t.textContent=m;t.className='toast'+(err?' err':'');clearTimeout(tt);tt=setTimeout(function(){t.textContent='';},err?8000:4000);}
+  try{pending=JSON.parse(localStorage.getItem(PK)||'[]')||[];}catch(e){pending=[];}
+  function savePending(){try{localStorage.setItem(PK,JSON.stringify(pending));}catch(e){}}
+  function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
+
+  function api(path,o){
+    o=o||{};var h={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
+    if(o.prefer)h.Prefer=o.prefer;
+    var c=new AbortController(),tm=setTimeout(function(){c.abort();},10000);
+    return fetch(SUPABASE_URL+'/rest/v1/'+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,signal:c.signal})
+      .catch(function(){var e=new Error('network');e.network=true;throw e;})
+      .then(function(r){clearTimeout(tm);if(!r.ok)return r.text().then(function(t){var e=new Error(t||r.status);e.status=r.status;throw e;});return r.status===204?null:r.json();},function(e){clearTimeout(tm);throw e;});
+  }
+  function fetchAll(path,off,acc){off=off||0;acc=acc||[];
+    return api(path+'&limit=1000&offset='+off).then(function(d){acc=acc.concat(d||[]);return d&&d.length===1000?fetchAll(path,off+1000,acc):acc;});}
+
+  function allRows(){
+    return rows.concat(pending.map(function(p){return {id:'p:'+p.client_id,created_at:p.created_at,persone:p.persone,tipo:p.tipo,nota:p.nota,prenotazione_id:p.prenotazione_id,stato:p.stato||'arrivato',_pending:true};}))
+      .sort(function(a,b){return new Date(a.created_at)-new Date(b.created_at);});
+  }
+  function isOk(r){return r.stato!=='no_show';}
+
+  function flushPending(){
+    if(flushing||!pending.length||!configured)return Promise.resolve();
+    flushing=true;var chain=Promise.resolve();
+    pending.slice().forEach(function(it){chain=chain.then(function(){
+      return api(TABLE,{method:'POST',body:it}).then(function(){},function(e){if(e.status!==409)throw e;})
+        .then(function(){pending=pending.filter(function(x){return x.client_id!==it.client_id;});savePending();});});});
+    return chain.catch(function(e){if(e.network)offline=true;}).then(function(){flushing=false;});
+  }
+
+  function load(){
+    if(!configured){render();return Promise.resolve();}
+    return flushPending().then(function(){
+      var from=new Date();from.setDate(from.getDate()-14);from.setHours(0,0,0,0);
+      var t=dayKey(Date.now()),tm=dayKey(Date.now()+864e5);
+      var p1=fetchAll(TABLE+'?select=id,created_at,persone,tipo,nota,prenotazione_id,stato&created_at=gte.'+enc(from.toISOString())+'&order=created_at.asc,id.asc')
+        .then(function(d){rows=d;offline=false;dbErr=false;}).catch(function(e){if(e.network)offline=true;else dbErr=true;});
+      var p2=api('prenotazioni?select=id,nome,data,orario,coperti,note&data=gte.'+t+'&data=lte.'+tm+'&order=orario.asc')
+        .then(function(d){res=d||[];resError=false;}).catch(function(){resError=true;});
+      return Promise.all([p1,p2]);
+    }).then(render);
+  }
+
+  function submit(body,msg){
+    var it=Object.assign({client_id:newId(),created_at:new Date().toISOString()},body);
+    return api(TABLE,{method:'POST',body:it,prefer:'return=representation'})
+      .then(function(r){rows.push(r[0]);render();say(msg);})
+      .catch(function(e){
+        if(e.network){pending.push(it);savePending();render();say(msg+' Senza segnale: salvato sul telefono, parte appena torna la rete.');}
+        else if(e.status===409){load();say('Già registrato.');}
+        else say('NON registrato: errore del database. Controlla che lo script SQL sia stato eseguito.',true);
+      });
+  }
+  function add(n){
+    n=parseInt(n,10);if(!n||n<1||n>99){say('Inserisci un numero tra 1 e 99.');return;}
+    if(!configured){say('Configura prima Supabase nel file.',true);return;}
+    var nota=$('nota').value.trim();$('nota').value='';
+    submit({persone:n,tipo:tipo,nota:nota||null},'Registrato: '+pl(n,'persona','persone')+'.');
+  }
+  function arrive(p,n){submit({persone:n,tipo:'prenotato',prenotazione_id:p.id,nota:(p.nome||'')+(p.note?' · '+p.note:'')},'Arrivato: '+p.nome+', '+pl(n,'persona','persone')+'.');}
+  function noShow(p){submit({persone:Math.max(1,parseInt(p.coperti,10)||1),tipo:'prenotato',prenotazione_id:p.id,stato:'no_show',nota:p.nome},'Segnato non venuto: '+p.nome+'.');}
+  function del(r){
+    if(r._pending){pending=pending.filter(function(x){return 'p:'+x.client_id!==r.id;});savePending();render();say('Eliminato.');return;}
+    api(TABLE+'?id=eq.'+r.id,{method:'DELETE'}).then(function(){rows=rows.filter(function(x){return x.id!==r.id;});render();say('Eliminato.');})
+      .catch(function(e){say(e.network?'Senza connessione: riprova quando torna il segnale.':'Non sono riuscito a eliminare.',true);});
+  }
+
+  /* modulo aggiungi/modifica */
+  function openForm(r){
+    editing=r;var now=new Date();
+    $('edTitle').textContent=r?'Modifica tavolo':'Aggiungi tavolo';
+    $('edDay').value=r?dayKey(r.created_at):viewDay;
+    $('edOra').value=r?hm(r.created_at):(viewDay===dayKey(now)?hm(now):'20:00');
+    $('edPers').value=r?r.persone:'';$('edTipo').value=r?r.tipo:'walkin';$('edNota').value=r&&r.nota?r.nota:'';
+    $('modal').hidden=false;$('edPers').focus();
+  }
+  function closeForm(){$('modal').hidden=true;}
+  $('edCancel').onclick=closeForm;
+  $('modal').addEventListener('click',function(e){if(e.target===this)closeForm();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeForm();});
+  $('edSave').onclick=function(){
+    var n=parseInt($('edPers').value,10);if(!n||n<1||n>99){say('Persone: da 1 a 99.',true);return;}
+    var day=$('edDay').value,ora=$('edOra').value;if(!day||!ora){say('Inserisci giorno e ora.',true);return;}
+    var f={persone:n,tipo:$('edTipo').value,nota:$('edNota').value.trim()||null,created_at:new Date(day+'T'+ora).toISOString()};
+    var r=editing;closeForm();
+    if(!r){submit(f,'Tavolo aggiunto.');return;}
+    if(r._pending){var it=pending.filter(function(x){return 'p:'+x.client_id===r.id;})[0];if(it)Object.assign(it,f);savePending();render();say('Modificato.');return;}
+    api(TABLE+'?id=eq.'+r.id,{method:'PATCH',body:f,prefer:'return=representation'}).then(function(d){
+      if(!d||!d.length)throw {};rows=rows.map(function(x){return x.id===r.id?d[0]:x;});render();say('Tavolo modificato.');
+    }).catch(function(e){say(e.network?'Senza connessione: modifica non salvata.':'Modifica non salvata. Controlla che lo script SQL sia stato eseguito.',true);});
+  };
+
+  /* comandi */
+  var grid=$('grid');
+  for(var i=1;i<=8;i++){(function(n){var b=el('button','',n);b.setAttribute('aria-label',pl(n,'persona','persone'));b.onclick=function(){add(n);};grid.appendChild(b);})(i);}
+  $('addCustom').onclick=function(){add($('custom').value);$('custom').value='';};
+  $('custom').addEventListener('keydown',function(e){if(e.key==='Enter'){add(this.value);this.value='';}});
+  $('tWalk').onclick=function(){tipo='walkin';this.setAttribute('aria-pressed','true');$('tBook').setAttribute('aria-pressed','false');};
+  $('tBook').onclick=function(){tipo='prenotato';this.setAttribute('aria-pressed','true');$('tWalk').setAttribute('aria-pressed','false');};
+  $('undo').onclick=function(){
+    var t=allRows().filter(function(r){return dayKey(r.created_at)===dayKey(Date.now());});
+    if(!t.length){say('Non c’è niente da annullare.');return;}
+    del(t[t.length-1]);
+  };
+  $('addOld').onclick=function(){openForm(null);};
+  $('backToday').onclick=function(){viewDay=dayKey(Date.now());render();};
+
+  /* disegno */
+  function renderRes(){
+    var card=$('resCard');card.innerHTML='';if(!configured)return;
+    var today=dayKey(Date.now()),tom=dayKey(Date.now()+864e5);
+    if(resError){card.appendChild(el('p','empty','Non riesco a leggere le prenotazioni.'));}
+    else{
+      var list=res.filter(function(p){return p.data===today;});
+      if(!list.length)card.appendChild(el('p','empty','Nessuna prenotazione per oggi.'));
+      else{
+        var done={};allRows().forEach(function(r){if(r.prenotazione_id)done[r.prenotazione_id]=r;});
+        var prev=0,arr=0,wait=0,ns=0;
+        list.forEach(function(p){prev+=parseInt(p.coperti,10)||0;var a=done[p.id];if(!a)wait++;else if(isOk(a))arr+=a.persone;else ns++;});
+        card.appendChild(el('p','ressum',prev+' coperti previsti · '+arr+' arrivati · '+pl(wait,'tavolo in attesa','tavoli in attesa')+(ns?' · '+pl(ns,'non venuto','non venuti'):'')));
+        var ul=el('ul','');
+        list.forEach(function(p){
+          var a=done[p.id],pc=parseInt(p.coperti,10)||0,li=el('li','res'+(a?' done':''));
+          li.appendChild(el('span','t',(p.orario||'').substring(0,5)));
+          var n=el('span','n');n.appendChild(el('b','',p.nome));n.appendChild(el('small','',pl(pc,'persona','persone')+(p.note?' · '+p.note:'')));li.appendChild(n);
+          if(a){
+            li.appendChild(el('span','okline'+(isOk(a)?'':' bad'),isOk(a)?'✓ Arrivato '+hm(a.created_at)+' · '+a.persone:'✕ Non venuto'));
+            var u=el('button','ghost','Annulla');u.onclick=function(){del(a);};li.appendChild(u);
+          }else{
+            if(steps[p.id]===undefined)steps[p.id]=pc||2;
+            var c=el('div','ctl'),m=el('button','st','−'),v=el('span','v',steps[p.id]),q=el('button','st','+'),go=el('button','go','Arrivato'),no=el('button','no','Non venuto');
+            m.onclick=function(){if(steps[p.id]>1){steps[p.id]--;v.textContent=steps[p.id];}};
+            q.onclick=function(){if(steps[p.id]<99){steps[p.id]++;v.textContent=steps[p.id];}};
+            go.onclick=function(){go.disabled=true;arrive(p,steps[p.id]);};
+            no.onclick=function(){no.disabled=true;noShow(p);};
+            [m,v,q,go,no].forEach(function(x){c.appendChild(x);});li.appendChild(c);
+          }
+          ul.appendChild(li);
+        });
+        card.appendChild(ul);
+      }
+      var tl=res.filter(function(p){return p.data===tom;}),tc=tl.reduce(function(s,p){return s+(parseInt(p.coperti,10)||0);},0);
+      $('tomSum').textContent='Domani: '+pl(tl.length,'prenotazione','prenotazioni')+(tl.length?' · '+tc+' coperti':'');
+      var tb=$('tomBody');tb.innerHTML='';
+      if(!tl.length)tb.appendChild(el('p','empty','Nessuna prenotazione per domani.'));
+      else{var u2=el('ul','');tl.forEach(function(p){var li=el('li','');li.appendChild(el('span','t',(p.orario||'').substring(0,5)));var n=el('span','n');n.appendChild(el('b','',p.nome));n.appendChild(el('small','',pl(parseInt(p.coperti,10)||0,'persona','persone')+(p.note?' · '+p.note:'')));li.appendChild(n);u2.appendChild(li);});tb.appendChild(u2);}
+    }
+  }
+
+  function render(){
+    var all=allRows(),today=dayKey(Date.now());if(!viewDay)viewDay=today;
+    var d=new Date();$('date').textContent=GG[d.getDay()]+' '+d.getDate()+' '+MM[d.getMonth()];
+    var tt2=all.filter(function(r){return dayKey(r.created_at)===today&&isOk(r);});
+    var tot=tt2.reduce(function(s,r){return s+r.persone;},0),bk=tt2.filter(function(r){return r.tipo==='prenotato';}).reduce(function(s,r){return s+r.persone;},0);
+    $('total').textContent=tot;
+    $('tables').textContent=pl(tt2.length,'tavolo','tavoli')+(tot?' · '+bk+' prenotati, '+(tot-bk)+' walk-in':'');
+    var net=$('net');
+    if(dbErr){net.hidden=false;net.className='net err';net.textContent='Il database non è aggiornato: esegui lo script SQL su Supabase.';}
+    else if(offline||pending.length){net.hidden=false;net.className='net'+(offline?' err':'');net.textContent=(offline?'Senza connessione. ':'')+(pending.length?pl(pending.length,'tavolo da inviare','tavoli da inviare')+' (salvati sul telefono).':'');}
+    else net.hidden=true;
+    renderRes();
+
+    var isT=viewDay===today,vp=viewDay.split('-'),vd=new Date(+vp[0],+vp[1]-1,+vp[2]),lab=isT?'oggi':GG[vd.getDay()]+' '+vd.getDate()+'/'+(vd.getMonth()+1);
+    $('lTitle').textContent='Tavoli di '+lab;$('hTitle').textContent='Coperti per ora ('+lab+')';$('backToday').hidden=isT;
+    var vr=all.filter(function(r){return dayKey(r.created_at)===viewDay;}),vok=vr.filter(isOk);
+
+    var byH={};vok.forEach(function(r){var h=new Date(r.created_at).getHours();byH[h]=(byH[h]||0)+r.persone;});
+    var hs=Object.keys(byH).map(Number).sort(function(a,b){return a-b;}),he=$('hours');he.innerHTML='';
+    if(!hs.length)he.appendChild(el('p','empty','Appena registri un tavolo, qui vedi i picchi orari.'));
+    else{var mx=Math.max.apply(null,hs.map(function(h){return byH[h];}));for(var h=hs[0];h<=hs[hs.length-1];h++)he.appendChild(bar(pad(h)+':00',byH[h]||0,mx));}
+
+    var ul=$('list');ul.innerHTML='';
+    if(!vr.length)ul.appendChild(el('p','empty','Nessun tavolo registrato.'));
+    vr.slice().reverse().forEach(function(r){
+      var li=el('li',''),n=el('span','n');
+      li.appendChild(el('span','t',hm(r.created_at)));
+      n.appendChild(el('b','',isOk(r)?pl(r.persone,'persona','persone'):'Non venuto'));
+      n.appendChild(el('small','',(r.tipo==='prenotato'?'Prenotato':'Walk-in')+(r.nota?' · '+r.nota:'')+(r._pending?' · da inviare':'')));li.appendChild(n);
+      var e=el('button','ed','✎');e.setAttribute('aria-label','Modifica il tavolo delle '+hm(r.created_at));e.onclick=function(){openForm(r);};
+      var x=el('button','x','✕');x.setAttribute('aria-label','Elimina il tavolo delle '+hm(r.created_at));x.onclick=function(){del(r);};
+      li.appendChild(e);li.appendChild(x);ul.appendChild(li);
+    });
+
+    var byD={},tab={},nsd={};
+    all.forEach(function(r){var k=dayKey(r.created_at);if(isOk(r)){byD[k]=(byD[k]||0)+r.persone;tab[k]=(tab[k]||0)+1;}else nsd[k]=(nsd[k]||0)+1;byD[k]=byD[k]||0;});
+    var ks=Object.keys(byD).sort().reverse(),de=$('days');de.innerHTML='';
+    if(!ks.length)de.appendChild(el('p','empty','Il riepilogo dei giorni comparirà qui.'));
+    ks.forEach(function(k){
+      var p=k.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]),b=el('button','day'+(k===viewDay?' sel':''));
+      b.appendChild(el('span','',GG[dt.getDay()]+' '+dt.getDate()+'/'+(dt.getMonth()+1)));
+      b.appendChild(el('strong','',byD[k]+' coperti · '+(tab[k]||0)+' tavoli'+(nsd[k]?' · '+nsd[k]+' no-show':'')));
+      b.onclick=function(){viewDay=k;render();window.scrollTo({top:$('hTitle').offsetTop-10,behavior:'smooth'});};
+      de.appendChild(b);
+    });
+  }
+  function bar(l,v,mx){var r=el('div','h');r.appendChild(el('span','',l));var s=el('span','');var b=el('div','bar');b.style.width=(v?Math.max(4,Math.round(v/mx*100)):0)+'%';s.appendChild(b);r.appendChild(s);r.appendChild(el('span','',v%1?v.toFixed(1):v));return r;}
+
+  /* riepilogo 90 giorni */
+  function loadStats(){
+    if(!configured)return;var from=new Date();from.setDate(from.getDate()-90);from.setHours(0,0,0,0);
+    $('statBody').textContent='Caricamento…';
+    fetchAll(TABLE+'?select=created_at,persone,tipo,stato&created_at=gte.'+enc(from.toISOString())+'&order=created_at.asc,id.asc').then(draw)
+      .catch(function(){$('statBody').textContent='Non riesco a caricare i dati.';});
+  }
+  function draw(d){
+    var days={},hr={},tot=0,tav=0,bk=0,ns=0,b=$('statBody');b.innerHTML='';
+    d.forEach(function(r){if(r.stato==='no_show'){ns++;return;}var k=dayKey(r.created_at),h=new Date(r.created_at).getHours();days[k]=(days[k]||0)+r.persone;hr[h]=(hr[h]||0)+r.persone;tot+=r.persone;tav++;if(r.tipo==='prenotato')bk++;});
+    var ks=Object.keys(days),nd=ks.length;
+    if(nd<7){b.appendChild(el('p','empty','Servono almeno 7 giorni di dati: finora '+nd+'.'));return;}
+    var ws=[0,0,0,0,0,0,0],wc=[0,0,0,0,0,0,0];
+    ks.forEach(function(k){var p=k.split('-'),w=new Date(+p[0],+p[1]-1,+p[2]).getDay();ws[w]+=days[k];wc[w]++;});
+    b.appendChild(el('p','ressum',Math.round(tot/nd)+' coperti al giorno in media · '+(tot/tav).toFixed(1)+' persone per tavolo · '+Math.round(bk/tav*100)+'% prenotati'+(bk+ns?' · '+Math.round(ns/(bk+ns)*100)+'% di prenotazioni non venute':'')));
+    var o=[1,2,3,4,5,6,0],avg=o.map(function(w){return wc[w]?ws[w]/wc[w]:0;}),mx=Math.max.apply(null,avg);
+    b.appendChild(el('p','ressum','Media coperti per giorno della settimana'));
+    o.forEach(function(w,i){b.appendChild(bar(GG[w].substring(0,3),Math.round(avg[i]),mx));});
+    var hh=Object.keys(hr).map(Number).sort(function(x,y){return x-y;}),hmx=Math.max.apply(null,hh.map(function(h){return hr[h]/nd;}));
+    var t2=el('p','ressum','Media coperti per ora');t2.style.marginTop='14px';b.appendChild(t2);
+    for(var h=hh[0];h<=hh[hh.length-1];h++)b.appendChild(bar(pad(h)+':00',Math.round((hr[h]||0)/nd*10)/10,hmx));
+  }
+  $('stats').addEventListener('toggle',function(){if(this.open)loadStats();});
+
+  load();
+  setInterval(load,20000);
+  window.addEventListener('online',load);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)load();});
+})();
+</script>
+</body>
+</html>
